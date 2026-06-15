@@ -1,14 +1,13 @@
 from flask import Flask, request, jsonify
 from cipher.rsa import RSACipher
 from cipher.transposition import TranspositionCipher
+from cipher.ecc import ECCCipher
 
 app = Flask(__name__)
 
-#RSA CIPHER ALGORITHM
 rsa_cipher = RSACipher()
-
-#TRANSPOSITION CIPHER ALGORITHM
 transposition_cipher = TranspositionCipher()
+ecc_cipher = ECCCipher()
 
 @app.route('/api/rsa/generate_keys', methods=['GET'])
 def rsa_generate_keys():
@@ -66,7 +65,6 @@ def rsa_verify_signature():
     is_verified = rsa_cipher.verify(message, signature, public_key)
     return jsonify({'is_verified': is_verified})
 
-#TRANSPOSITION CIPHER ROUTES
 @app.route('/api/transposition/encrypt', methods=['POST'])
 def transposition_encrypt():
     data = request.json
@@ -83,6 +81,24 @@ def transposition_decrypt():
     decrypted = transposition_cipher.decrypt(ciphertext, key)
     return jsonify({'decrypted_message': decrypted})
 
-#main function
+@app.route('/api/ecc/generate_keys', methods=['GET'])
+def ecc_generate_keys():
+    ecc_cipher.generate_keys()
+    return jsonify({'message': 'ECC Keys generated successfully'})
+
+@app.route('/api/ecc/encrypt', methods=['POST'])
+def ecc_encrypt():
+    data = request.json
+    message = data['message']
+    encrypted = ecc_cipher.encrypt(message)
+    return jsonify({'encrypted_message': encrypted})
+
+@app.route('/api/ecc/decrypt', methods=['POST'])
+def ecc_decrypt():
+    data = request.json
+    ciphertext = data['ciphertext']
+    decrypted = ecc_cipher.decrypt(ciphertext)
+    return jsonify({'decrypted_message': decrypted})
+
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=5000, debug=True)
